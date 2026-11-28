@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>FF AIM PRO — Gerador de Sensibilidade</title>
+<style>
+:root{--bg:#09090d;--panel:#14141b;--panel2:#1c1c25;--red:#ff303b;--red2:#b70f24;--text:#f5f5f7;--muted:#a4a4b1;--line:#30303b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#40101b 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:24px 16px 48px}.top{text-align:center;padding:16px 0 22px}.logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;letter-spacing:2px;font-size:clamp(25px,6vw,39px)}.logo b{color:var(--red);text-shadow:0 0 22px #ff303b88}.tag{color:var(--muted);font-size:12px;letter-spacing:3px;margin-top:6px}
+.card{background:linear-gradient(145deg,#191920,#101015);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0006}.label{display:block;font-size:12px;color:#ff737b;font-weight:800;letter-spacing:1.4px;margin:0 0 9px;text-transform:uppercase}
+select,input{width:100%;background:#09090e;color:var(--text);border:1px solid #393943;border-radius:11px;padding:14px;font-size:16px;outline:none}select:focus,input:focus{border-color:var(--red);box-shadow:0 0 0 3px #ff303b22}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin-bottom:16px}.field:last-child{margin-bottom:0}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:850;cursor:pointer}
+.primary{width:100%;background:linear-gradient(100deg,var(--red2),var(--red));color:white;box-shadow:0 8px 24px #ff303b35;margin-top:4px}.secondary{background:#272730;color:white;border:1px solid #41414c}
+.result{display:none}.result.show{display:block}.resulthead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.pill{font-size:11px;color:#ff9ca2;border:1px solid #80303a;border-radius:30px;padding:6px 10px}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:10px}.value{background:#0a0a10;border:1px solid #30303a;border-radius:12px;padding:14px}.value small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.value strong{font-size:25px;color:#fff}.value em{font-style:normal;color:var(--red);font-size:12px}
+.actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1}
+.note{font-size:12px;line-height:1.55;color:var(--muted);margin:14px 2px}.footer{text-align:center;color:#777783;font-size:11px;margin-top:24px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.card{padding:17px}.values{gap:8px}.value strong{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div class="logo">FF <b>AIM PRO</b></div>
+  <div class="tag">SENSITIVITY GENERATOR</div>
+</header>
+<section class="card">
+  <div class="grid">
+    <div class="field">
+      <label class="label" for="brand">Marca do aparelho</label>
+      <select id="brand"><option value="apple">Apple — iPhone (iOS)</option><option value="samsung">Samsung</option><option value="xiaomi">Xiaomi / Redmi / POCO</option></select>
+    </div>
+    <div class="field">
+      <label class="label" for="style">Estilo de jogo</label>
+      <select id="style"><option value="balanced">Equilibrado</option><option value="capa">Foco em capa</option><option value="rush">Rush / agressivo</option><option value="precision">Precisão / controle</option></select>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="model">Modelo do aparelho</label>
+    <input id="model" list="models" placeholder="Digite ou escolha seu modelo..." autocomplete="off">
+    <datalist id="models"></datalist>
+  </div>
+  <button class="primary" id="generate">⚡ GERAR MINHA SENSIBILIDADE</button>
+  <p class="note">Escolha a marca e digite o modelo. A lista traz famílias e modelos populares; se o seu não aparecer, você pode escrever o nome manualmente.</p>
+</section>
+<section class="card result" id="result" aria-live="polite">
+  <div class="resulthead"><div><div class="label">Sua configuração sugerida</div><strong id="device">—</strong></div><span class="pill">ESCALA 0–200</span></div>
+  <div class="values" id="values"></div>
+  <div class="actions"><button class="secondary" id="copy">COPIAR</button><button class="secondary" id="again">GERAR OUTRA</button></div>
+  <p class="note">São sugestões iniciais, não configurações oficiais. Ajuste aos poucos dentro do jogo conforme sua preferência e desempenho do aparelho.</p>
+</section>
+<div class="footer">FF AIM PRO • Ferramenta independente de sugestões<br>Não altera, injeta código ou modifica o Free Fire.</div>
+</main>
+<script>
+const catalog={
+ apple:[
+ 'iPhone 6','iPhone 6 Plus','iPhone 6s','iPhone 6s Plus','iPhone SE (1ª geração)','iPhone 7','iPhone 7 Plus','iPhone 8','iPhone 8 Plus','iPhone X','iPhone XR','iPhone XS','iPhone XS Max',
+ ...['11','12','13','14','15','16','17'].flatMap(n=>[`iPhone ${n}`,`iPhone ${n} mini`,`iPhone ${n} Plus`,`iPhone ${n} Pro`,`iPhone ${n} Pro Max`]),
+ 'iPhone SE (2ª geração)','iPhone SE (3ª geração)','iPhone 16e','iPhone Air'
+ ],
+ samsung:[
+ ...['S','S2','S3','S4','S5','S6','S7','S8','S9','S10','S20','S21','S22','S23','S24','S25','S26'].map(x=>'Galaxy '+x),
+ 'Galaxy S20 FE','Galaxy S21 FE','Galaxy S23 FE','Galaxy S24 FE','Galaxy S25 FE',
+ ...['A01','A02','A03','A04','A05','A06','A10','A11','A12','A13','A14','A15','A16','A20','A21','A22','A23','A24','A25','A26','A30','A31','A32','A33','A34','A35','A36','A50','A51','A52','A53','A54','A55','A56','A70','A71','A72','A73','A80','A90'].map(x=>'Galaxy '+x),
+ ...['M10','M11','M12','M13','M14','M15','M20','M21','M22','M23','M30','M31','M32','M33','M34','M35','M51','M52','M53','M54','M55'].map(x=>'Galaxy '+x),
+ ...['Z Fold','Z Fold2','Z Fold3','Z Fold4','Z Fold5','Z Fold6','Z Fold7','Z Flip','Z Flip3','Z Flip4','Z Flip5','Z Flip6','Z Flip7'].map(x=>'Galaxy '+x),
+ ...['Note8','Note9','Note10','Note10+','Note20','Note20 Ultra'].map(x=>'Galaxy '+x)
+ ],
+ xiaomi:[
+ ...['Xiaomi 12','Xiaomi 12 Pro','Xiaomi 12T','Xiaomi 12T Pro','Xiaomi 13','Xiaomi 13 Pro','Xiaomi 13T','Xiaomi 13T Pro','Xiaomi 14','Xiaomi 14 Pro','Xiaomi 14T','Xiaomi 14T Pro','Xiaomi 15','Xiaomi 15 Pro','Xiaomi 15 Ultra','Xiaomi 15T','Xiaomi 15T Pro'],
+ ...['Redmi 9','Redmi 9A','Redmi 9C','Redmi 10','Redmi 10C','Redmi 12','Redmi 13','Redmi 13C','Redmi 14C'].map(x=>x),
+ ...['Note 8','Note 9','Note 10','Note 11','Note 12','Note 13','Note 14'].flatMap(x=>[`Redmi ${x}`,`Redmi ${x} Pro`,`Redmi ${x} Pro+`]),
+ ...['POCO C40','POCO C55','POCO C65','POCO C75','POCO M3','POCO M4 Pro','POCO M5','POCO M6 Pro','POCO M7 Pro','POCO X3','POCO X3 Pro','POCO X4 Pro','POCO X5','POCO X5 Pro','POCO X6','POCO X6 Pro','POCO X7','POCO X7 Pro','POCO F3','POCO F4','POCO F5','POCO F5 Pro','POCO F6','POCO F6 Pro','POCO F7','POCO F7 Pro','POCO F7 Ultra']
+ ]};
+const brand=document.querySelector('#brand'), model=document.querySelector('#model'), list=document.querySelector('#models');
+function updateModels(){list.innerHTML='';catalog[brand.value].forEach(x=>{let o=document.createElement('option');o.value=x;list.appendChild(o)});model.value=''}
+brand.addEventListener('change',updateModels);updateModels();
+const labels=['Geral','Ponto vermelho','Mira 2x','Mira 4x','Mira AWM','Olhadinha'];
+let current='';
+function generate(){
+ const name=model.value.trim()||({apple:'iPhone (modelo não informado)',samsung:'Samsung (modelo não informado)',xiaomi:'Xiaomi (modelo não informado)'}[brand.value]);
+ const style=document.querySelector('#style').value;
+ const base={balanced:[178,170,160,148,55, 135],capa:[190,185,178,165,62,150],rush:[186,178,168,154,58,145],precision:[165,155,145,132,48,120]}[style];
+ const values=base.map((v,i)=>Math.max(0,Math.min(200,v+Math.floor(Math.random()*13)-6)));
+ current=`FF AIM PRO — ${name}\n${labels.map((l,i)=>`${l}: ${values[i]}`).join('\n')}\nEscala: 0–200`;
+ document.querySelector('#device').textContent=name;
+ document.querySelector('#values').innerHTML=labels.map((l,i)=>`<div class="value"><small>${l}</small><strong>${values[i]}</strong><em> / 200</em></div>`).join('');
+ document.querySelector('#result').classList.add('show');
+}
+document.querySelector('#generate').addEventListener('click',generate);
+document.querySelector('#again').addEventListener('click',generate);
+document.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(current);document.querySelector('#copy').textContent='COPIADO ✓';setTimeout(()=>document.querySelector('#copy').textContent='COPIAR',1600)}catch(e){const t=document.createElement('textarea');t.value=current;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();document.querySelector('#copy').textContent='COPIADO ✓';setTimeout(()=>document.querySelector('#copy').textContent='COPIAR',1600)}});
+</script>
+</body></html>
